@@ -6,6 +6,9 @@
   <title>Special Surprise For You ❤️</title>
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="https://cloudflare.com">
+<link href="https://googleapis.com" rel="stylesheet">
+<script src="https://jsdelivr.net"></script>
   <!-- Font Awesome Icons -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <!-- Google Fonts -->
@@ -117,6 +120,13 @@
 </head>
 <body class="min-h-screen text-slate-800 flex flex-col justify-between">
 
+   <!-- COUNTDOWN TIMER -->
+      <div id="countdownBox" class="bg-gradient-to-r from-purple-600 to-purple-500 text-white p-3 rounded-2xl mb-4 shadow-md">
+        <p class="text-[10px] uppercase tracking-wider font-semibold text-purple-100 mb-1">Unlocks on December 8, 12:00 AM</p>
+        <div id="countdownTimer" class="text-xl font-bold tracking-widest font-mono">00h : 00m : 00s</div>
+      </div>
+        <canvas id="confettiCanvas" class="fixed inset-0 pointer-events-none z-50"></canvas>
+
   <!-- Floating Hearts Background Container -->
   <div id="heartsContainer" class="fixed inset-0 pointer-events-none overflow-hidden z-0"></div>
 
@@ -215,7 +225,7 @@
             </div>
             <!-- Back (Litrato) -->
             <div class="absolute inset-0 backface-hidden rotate-y-180 bg-purple-50 rounded-2xl p-2 flex flex-col justify-between overflow-hidden">
-              <img src="Pictures/picture1.jpg" alt="Memory 1" class="w-full h-32 object-contain rounded-xl bg-purple-50" onerror="this.src='https://placehold.co/400x300/c084fc/ffffff?text=Our+Memory+1'">
+              <img src="Pictures\picture1.jpg" alt="Memory 1" class="w-full h-32 object-contain rounded-xl bg-purple-50" onerror="this.src='https://placehold.co/400x300/c084fc/ffffff?text=Our+Memory+1'">
               <div class="text-center py-1">
                 <p class="text-xs font-bold text-slate-700">Where It All Began 📍</p>
               </div>
@@ -234,7 +244,7 @@
             </div>
             <!-- Back (Litrato) -->
             <div class="absolute inset-0 backface-hidden rotate-y-180 bg-purple-50 rounded-2xl p-2 flex flex-col justify-between overflow-hidden">
-              <img src="Pictures/picture2.jpg" alt="Memory 2" class="w-full h-32 object-contain rounded-xl bg-purple-50" onerror="this.src='https://placehold.co/400x300/c084fc/ffffff?text=Our+Memory+2'">
+              <img src="Pictures\picture2.jpg" alt="Memory 2" class="w-full h-32 object-contain rounded-xl bg-purple-50" onerror="this.src='https://placehold.co/400x300/c084fc/ffffff?text=Our+Memory+2'">
               <div class="text-center py-1">
                 <p class="text-xs font-bold text-slate-700">Sweet Escapes ✈️</p>
               </div>
@@ -268,7 +278,7 @@
         </div>
 
         <audio id="voiceNoteAudio">
-          <source src="Music/Adie - Paraluman (Official Audio).mp3" type="audio/mpeg">
+          <source src="Music\Adie - Paraluman (Official Audio).mp3" type="audio/mpeg">
         </audio>
       </div>
     </section>
@@ -308,7 +318,7 @@
             <i class="fa-solid fa-video"></i> A Special Video For You 🎥
           </p>
           <video width="100%" controls class="rounded-2xl shadow-md border border-purple-100 bg-black">
-            <source src="Pictures/video1.mp4" type="video/mp4">
+            <source src="Pictures\video1.mp4" type="video/mp4">
             Hindi suportado ng browser mo ang video.
           </video>
         </div>
@@ -350,8 +360,105 @@
 
   <script>
     // Configurable Correct Passcode (Anniversary PIN: MMDDYY e.g., 061823)
+    
     const CORRECT_PIN = "061823";
+    const UNLOCK_TIME = new Date("2026-12-08T00:00:00+08:00").getTime();
     let enteredPin = "";
+
+       // Built-in Slow-Mo & Heavy Purple & Gold Confetti Explosion
+    function triggerConfetti() {
+      const canvas = document.getElementById('confettiCanvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+
+      const colors = ['#9333ea', '#a855f7', '#c084fc', '#e9d5ff', '#d4af37', '#fbbf24', '#fde047'];
+      let particles = [];
+
+      // 320 piraso ng confetti para sobrang dami at bongga!
+      for (let i = 0; i < 320; i++) {
+        const fromLeft = i % 3 === 0;
+        const fromRight = i % 3 === 1;
+        const startX = fromLeft ? 0 : (fromRight ? canvas.width : canvas.width / 2);
+        const startY = (fromLeft || fromRight) ? canvas.height * 0.65 : canvas.height * 0.45;
+
+        particles.push({
+          x: startX,
+          y: startY,
+          vx: fromLeft ? (Math.random() * 12 + 2) : (fromRight ? -(Math.random() * 12 + 2) : (Math.random() - 0.5) * 16),
+          vy: -(Math.random() * 11 + 4),
+          size: Math.random() * 10 + 6,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          rotation: Math.random() * 360,
+          rotSpeed: (Math.random() - 0.5) * 4, // Mabagal na ikot (slow-mo)
+          swaySpeed: Math.random() * 0.04 + 0.01,
+          swayOffset: Math.random() * Math.PI * 2,
+          opacity: 1
+        });
+      }
+
+      let frame = 0;
+      const maxFrames = 380; // Mas matagal bago mawala (around 6+ seconds)
+
+      function animate() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        particles.forEach(p => {
+          // Air resistance para bumagal agad sa ere (slow-mo effect)
+          p.vx *= 0.96;
+          p.vy *= 0.96;
+          p.vy += 0.08; // Dahan-dahang pagbagsak (mababa ang gravity)
+
+          // Parang dahon na sumasayaw habang bumabagsak
+          p.x += p.vx + Math.sin(frame * p.swaySpeed + p.swayOffset) * 0.8;
+          p.y += p.vy;
+          p.rotation += p.rotSpeed;
+
+          // Unti-unting magfe-fade out sa dulo
+          if (frame > maxFrames - 80) {
+            p.opacity = Math.max(0, (maxFrames - frame) / 80);
+          }
+
+          ctx.save();
+          ctx.globalAlpha = p.opacity;
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.rotation * Math.PI / 180);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.55);
+          ctx.restore();
+        });
+
+        frame++;
+        if (frame < maxFrames) {
+          requestAnimationFrame(animate);
+        } else {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+        }
+      }
+      animate();
+    }
+
+
+    // Countdown Timer Logic
+    function updateCountdown() {
+      const distance = UNLOCK_TIME - new Date().getTime();
+      const timerEl = document.getElementById('countdownTimer');
+      const boxEl = document.getElementById('countdownBox');
+      if (!timerEl || !boxEl) return;
+
+      if (distance <= 0) {
+        boxEl.className = "bg-emerald-500 text-white p-3 rounded-2xl mb-4 shadow-md";
+        boxEl.innerHTML = `<p class="text-xs font-bold uppercase tracking-wider">🎉 It's December 8 Mommy! Ready to Unlock na po ILYSM! 🎉</p>`;
+      } else {
+        const h = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+        const m = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+        const s = Math.floor((distance % (1000 * 60)) / 1000);
+        timerEl.innerText = `${String(h).padStart(2,'0')}h : ${String(m).padStart(2,'0')}m : ${String(s).padStart(2,'0')}s`;
+      }
+    }
+    setInterval(updateCountdown, 1000);
+    updateCountdown();
 
     // 1. PIN Keypad Logic
     function pressKey(num) {
@@ -359,27 +466,20 @@
         enteredPin += num;
         updatePinDots();
       }
-      
-      if (enteredPin.length === 6) {
-        checkPin();
-      }
+      if (enteredPin.length === 6) checkPin();
     }
-
     function deleteKey() {
       if (enteredPin.length > 0) {
         enteredPin = enteredPin.slice(0, -1);
         updatePinDots();
       }
     }
-
     function clearPin() {
       enteredPin = "";
       updatePinDots();
     }
-
     function updatePinDots() {
-      const dots = document.querySelectorAll('.pin-dot');
-      dots.forEach((dot, index) => {
+      document.querySelectorAll('.pin-dot').forEach((dot, index) => {
         if (index < enteredPin.length) {
           dot.classList.remove('bg-transparent', 'border-purple-300');
           dot.classList.add('bg-purple-600', 'border-purple-600');
@@ -393,32 +493,34 @@
     function checkPin() {
       const lockFeedback = document.getElementById('lockFeedback');
       const lockScreen = document.getElementById('lockScreen');
+      const lockCard = lockScreen.querySelector('.max-w-sm');
 
       if (enteredPin === CORRECT_PIN) {
-        lockFeedback.innerText = "Correct! Unlocking your gift... ❤️";
+        if (new Date().getTime() < UNLOCK_TIME) {
+          lockFeedback.innerText = "Tama ang PIN, pero bawal pa buksan! Hintayin ang Dec 8! ⏳❤️";
+          lockFeedback.className = "text-xs text-amber-600 font-bold h-4";
+          lockCard.classList.add('animate-shake');
+          setTimeout(() => lockCard.classList.remove('animate-shake'), 400);
+          setTimeout(() => clearPin(), 2000);
+          return;
+        }
+
+        lockFeedback.innerText = "Happy Birthday! Unlocking your gift... ❤️";
         lockFeedback.className = "text-xs text-emerald-500 font-bold h-4";
+        triggerConfetti();
 
         setTimeout(() => {
           lockScreen.classList.add('hidden');
           document.getElementById('mainContent').classList.remove('hidden');
-          // Auto play music upon unlock
           playMusic();
-          // Initialize scratch card canvas
           initScratchCard();
         }, 800);
       } else {
         lockFeedback.innerText = "Oops! Wrong passcode. Try again babe! ❌";
         lockFeedback.className = "text-xs text-purple-600 font-bold h-4";
-        
-        // Shake animation
-        const lockCard = lockScreen.querySelector('.max-w-sm');
         lockCard.classList.add('animate-shake');
         setTimeout(() => lockCard.classList.remove('animate-shake'), 400);
-
-        // Reset pin
-        setTimeout(() => {
-          clearPin();
-        }, 1000);
+        setTimeout(() => clearPin(), 1000);
       }
     }
 
@@ -433,11 +535,8 @@
         isPlaying = true;
         musicIcon.className = "fa-solid fa-pause";
         musicStatus.innerText = "Pause Music";
-      }).catch(err => {
-        console.log("Audio play deferred until user interaction.");
-      });
+      }).catch(() => {});
     }
-
     function toggleMusic() {
       if (isPlaying) {
         bgMusic.pause();
@@ -451,8 +550,7 @@
 
     // 3. Photo Card Flip
     function flipCard(cardContainer) {
-      const cardInner = cardContainer.querySelector('.card-inner');
-      cardInner.classList.toggle('rotate-y-180');
+      cardContainer.querySelector('.card-inner').classList.toggle('rotate-y-180');
     }
 
     // 4. Voice Note Audio Toggle
@@ -470,88 +568,86 @@
         voicePlayIcon.className = "fa-solid fa-play";
       }
     }
-
     voiceNoteAudio.addEventListener('timeupdate', () => {
       const percentage = (voiceNoteAudio.currentTime / voiceNoteAudio.duration) * 100;
       voiceProgressBar.style.width = percentage + '%';
-
       let secs = Math.floor(voiceNoteAudio.currentTime);
       let mins = Math.floor(secs / 60);
       secs = secs % 60;
       voiceTime.innerText = `${mins}:${secs < 10 ? '0' : ''}${secs}`;
     });
-
     voiceNoteAudio.addEventListener('ended', () => {
       voicePlayIcon.className = "fa-solid fa-play";
       voiceProgressBar.style.width = '0%';
       voiceTime.innerText = "0:00";
     });
 
-    // 5. Floating Hearts Animation Background
+    // 5. Floating Hearts
     function createHeart() {
       const heartsContainer = document.getElementById('heartsContainer');
       const heart = document.createElement('div');
       heart.className = 'heart-particle text-purple-300/60';
-      
       const icons = ['fa-heart', 'fa-sparkles', 'fa-gift'];
       const chosenIcon = icons[Math.floor(Math.random() * icons.length)];
       heart.innerHTML = `<i class="fa-solid ${chosenIcon}"></i>`;
-      
       heart.style.left = Math.random() * 100 + 'vw';
       heart.style.fontSize = (Math.random() * 16 + 10) + 'px';
       heart.style.animationDuration = (Math.random() * 3 + 4) + 's';
-      
       heartsContainer.appendChild(heart);
-
-      setTimeout(() => {
-        heart.remove();
-      }, 7000);
+      setTimeout(() => heart.remove(), 7000);
     }
-
     setInterval(createHeart, 600);
 
-    // 6. Scratch Card Implementation (Purple Overlay)
+    // 6. Scratch Card + Confetti
     function initScratchCard() {
       const canvas = document.getElementById('scratchCanvas');
       if (!canvas) return;
-      const ctx = canvas.getContext('2d');
+      const ctx = canvas.getContext('2d', { willReadFrequently: true });
 
-      // Cover with purple overlay layer
       ctx.fillStyle = '#a855f7';
       ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-      // Add text label on top of scratch overlay
       ctx.fillStyle = '#ffffff';
       ctx.font = 'bold 14px "Plus Jakarta Sans", sans-serif';
       ctx.textAlign = 'center';
       ctx.fillText('✨ Scratch Here to Reveal Gift ✨', canvas.width / 2, canvas.height / 2 + 5);
 
-      let isDrawing = false;
+      let isDrawing = false, isRevealed = false, strokes = 0;
+
+      function checkReveal() {
+        if (isRevealed) return;
+        const data = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+        let clear = 0;
+        for (let i = 3; i < data.length; i += 4) if (data[i] === 0) clear++;
+        if (clear / (data.length / 4) >= 0.55) {
+          isRevealed = true;
+          canvas.style.transition = 'opacity 0.5s';
+          canvas.style.opacity = '0';
+          canvas.style.pointerEvents = 'none';
+          triggerConfetti();
+        }
+      }
 
       function scratch(e) {
         if (!isDrawing) return;
-
+        if (e.cancelable) e.preventDefault();
         const rect = canvas.getBoundingClientRect();
         const clientX = e.touches ? e.touches[0].clientX : e.clientX;
         const clientY = e.touches ? e.touches[0].clientY : e.clientY;
-
-        const x = clientX - rect.left;
-        const y = clientY - rect.top;
-
         ctx.globalCompositeOperation = 'destination-out';
         ctx.beginPath();
-        ctx.arc(x, y, 18, 0, Math.PI * 2, false);
+        ctx.arc(clientX - rect.left, clientY - rect.top, 18, 0, Math.PI * 2, false);
         ctx.fill();
+        if (++strokes % 8 === 0) checkReveal();
       }
 
-      canvas.addEventListener('mousedown', (e) => { isDrawing = true; scratch(e); });
+      canvas.addEventListener('mousedown', e => { isDrawing = true; scratch(e); });
       canvas.addEventListener('mousemove', scratch);
-      canvas.addEventListener('mouseup', () => { isDrawing = false; });
-
-      canvas.addEventListener('touchstart', (e) => { isDrawing = true; scratch(e); });
-      canvas.addEventListener('touchmove', scratch);
-      canvas.addEventListener('touchend', () => { isDrawing = false; });
+      canvas.addEventListener('mouseup', () => { isDrawing = false; checkReveal(); });
+      canvas.addEventListener('touchstart', e => { isDrawing = true; scratch(e); }, { passive: false });
+      canvas.addEventListener('touchmove', scratch, { passive: false });
+      canvas.addEventListener('touchend', () => { isDrawing = false; checkReveal(); });
     }
   </script>
+
 </body>
 </html>
