@@ -139,7 +139,8 @@
   </div>
 
   <!-- Background Music Audio Tag -->
-  <audio id="bgMusic" loop>
+  <audio id="bgMusic" loop
+    preload="none">
     <source src="Music\Adie - Paraluman (Official Audio).mp3" type="audio/mpeg">
   </audio>
 
@@ -277,7 +278,8 @@
           </div>
         </div>
 
-        <audio id="voiceNoteAudio">
+        <audio id="voiceNoteAudio"
+          preload="none">
           <source src="Music\Adie - Paraluman (Official Audio).mp3" type="audio/mpeg">
         </audio>
       </div>
@@ -317,7 +319,7 @@
           <p class="text-xs font-bold text-purple-600 mb-2 flex items-center gap-1">
             <i class="fa-solid fa-video"></i> A Special Video For You 🎥
           </p>
-          <video width="100%" controls class="rounded-2xl shadow-md border border-purple-100 bg-black">
+          <video width="100%" controls preload="none" class="rounded-2xl shadow-md border border-purple-100 bg-black">
             <source src="Pictures\video1.mp4" type="video/mp4">
             Hindi suportado ng browser mo ang video.
           </video>
